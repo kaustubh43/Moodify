@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - JAMENDO_CLIENT_ID=${JAMENDO_CLIENT_ID:-0e0bd7b0}
+      - JAMENDO_CLIENT_SECRET=${JAMENDO_CLIENT_SECRET:-329b171c971dd370dec17ede62f6e674}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - moodify-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - moodify-network
+
+networks:
+  moodify-network:
+    driver: bridge
